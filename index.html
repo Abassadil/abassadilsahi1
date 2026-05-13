@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار إدارة الجودة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --card: #ffffff;
+  --accent: #2563eb;
+  --accent-light: #eff6ff;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --gold: #d97706;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 24px rgba(37,99,235,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── HOME ── */
+#homeScreen {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 30px 20px; text-align: center;
+}
+.home-logo { font-size: 64px; margin-bottom: 20px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+.home-title { font-size: clamp(22px,5vw,38px); font-weight: 900; color: #fff; margin-bottom: 10px; line-height: 1.3; }
+.home-sub { font-size: 15px; color: rgba(255,255,255,0.8); margin-bottom: 10px; }
+.home-author {
+  display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  color: #fde68a; padding: 8px 22px; border-radius: 100px; font-size: 14px; font-weight: 700; margin-bottom: 36px;
+}
+.home-chapters {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  gap: 12px; width: 100%; max-width: 700px; margin-bottom: 28px;
+}
+.ch-btn {
+  background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 16px; padding: 16px 12px; cursor: pointer; transition: all .2s;
+  color: #fff; text-align: center;
+}
+.ch-btn:hover, .ch-btn.selected {
+  background: rgba(255,255,255,0.28); border-color: #fde68a; transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+.ch-btn.selected { border-color: #fde68a; }
+.ch-icon { font-size: 28px; margin-bottom: 6px; }
+.ch-name { font-size: 12px; font-weight: 700; line-height: 1.4; }
+.ch-count { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+.all-btn {
+  background: #fde68a; color: #1e3a8a; border: none; padding: 14px 40px;
+  border-radius: 100px; font-size: 16px; font-weight: 900; cursor: pointer;
+  transition: all .2s; box-shadow: 0 4px 18px rgba(0,0,0,0.2); margin-bottom: 12px; display: block; width: 100%; max-width: 320px;
+}
+.all-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.start-btn {
+  background: #fff; color: var(--accent); border: none; padding: 14px 40px;
+  border-radius: 100px; font-size: 16px; font-weight: 900; cursor: pointer;
+  transition: all .2s; box-shadow: 0 4px 18px rgba(0,0,0,0.15); display: block; width: 100%; max-width: 320px;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.btn-group { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+
+/* ── EXAM SCREEN ── */
+#examScreen { min-height: 100vh; background: var(--bg); }
+.exam-topbar {
+  background: var(--accent); color: #fff; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 12px rgba(37,99,235,0.3);
+}
+.exam-topbar-title { font-size: 15px; font-weight: 800; }
+.exam-progress-text { font-size: 13px; font-weight: 700; opacity: .9; }
+.progress-bar-wrap { background: rgba(255,255,255,0.2); border-radius: 100px; height: 5px; margin-top: 8px; }
+.progress-bar-fill { height: 100%; background: #fde68a; border-radius: 100px; transition: width .4s ease; }
+.score-live { display: flex; gap: 14px; font-size: 13px; font-weight: 700; }
+.score-c { color: #86efac; }
+.score-w { color: #fca5a5; }
+
+.exam-body { max-width: 700px; margin: 0 auto; padding: 24px 16px 40px; }
+
+.q-card {
+  background: var(--card); border-radius: 20px; padding: 24px 22px; margin-bottom: 20px;
+  box-shadow: var(--shadow); border: 2px solid transparent; transition: border .2s;
+}
+.q-card.answered-correct { border-color: var(--green); }
+.q-card.answered-wrong { border-color: var(--red); }
+
+.q-header-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.q-badge {
+  background: var(--accent); color: #fff; width: 32px; height: 32px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
+}
+.q-text { font-size: 15px; font-weight: 700; line-height: 1.65; }
+
+.options-grid { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-radius: 13px; cursor: pointer;
+  border: 2px solid var(--border); background: #f8fafc;
+  font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 600;
+  text-align: right; transition: all .18s; width: 100%;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--accent); background: var(--accent-light);
+  transform: translateX(-3px);
+}
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct {
+  border-color: var(--green); background: var(--green-light); color: var(--green);
+}
+.opt-btn.wrong {
+  border-color: var(--red); background: var(--red-light); color: var(--red);
+}
+.opt-btn.reveal-correct {
+  border-color: var(--green); background: var(--green-light); color: var(--green);
+}
+.opt-circle {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border);
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0; transition: all .18s; color: var(--text-muted);
+}
+.opt-btn.correct .opt-circle { background: var(--green); border-color: var(--green); color: #fff; }
+.opt-btn.wrong .opt-circle { background: var(--red); border-color: var(--red); color: #fff; }
+.opt-btn.reveal-correct .opt-circle { background: var(--green); border-color: var(--green); color: #fff; }
+.opt-icon { font-size: 18px; flex-shrink: 0; }
+
+.feedback-box {
+  margin-top: 14px; padding: 12px 16px; border-radius: 11px;
+  font-size: 13px; font-weight: 700; display: none; align-items: center; gap: 8px; line-height: 1.5;
+}
+.feedback-box.show { display: flex; }
+.feedback-box.fb-ok { background: var(--green-light); border: 1.5px solid #86efac; color: var(--green); }
+.feedback-box.fb-no { background: var(--red-light); border: 1.5px solid #fca5a5; color: var(--red); }
+
+.next-btn-wrap { text-align: center; margin-top: 6px; }
+.next-btn {
+  background: var(--accent); color: #fff; border: none; padding: 13px 36px;
+  border-radius: 100px; font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .2s; box-shadow: 0 4px 16px rgba(37,99,235,0.3);
+  display: none;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(37,99,235,0.4); }
+.next-btn.show { display: inline-block; }
+
+/* ── RESULTS ── */
+#resultsScreen {
+  min-height: 100vh; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 30px 20px; text-align: center;
+}
+.result-card {
+  background: #fff; border-radius: 28px; padding: 36px 28px; max-width: 480px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.result-emoji { font-size: 70px; margin-bottom: 14px; }
+.result-grade { font-size: 16px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 1px; }
+.result-percent {
+  font-size: 72px; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 6px;
+}
+.result-msg { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 24px; }
+.result-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 28px;
+}
+.rs {
+  background: #f8fafc; border-radius: 14px; padding: 14px 8px; border: 2px solid var(--border);
+}
+.rs-num { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+.rs-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.result-btns { display: flex; flex-direction: column; gap: 10px; }
+.rbtn {
+  padding: 14px; border-radius: 14px; font-family: 'Cairo', sans-serif; font-size: 15px;
+  font-weight: 800; cursor: pointer; border: none; transition: all .2s;
+}
+.rbtn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(37,99,235,0.3); }
+.rbtn-primary:hover { transform: translateY(-2px); }
+.rbtn-secondary { background: #f1f5f9; color: var(--text); }
+.rbtn-secondary:hover { background: #e2e8f0; }
+
+/* review */
+.review-section { margin-top: 10px; text-align: right; }
+.review-toggle { background: none; border: none; color: var(--accent); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+.review-list { margin-top: 14px; display: none; max-height: 300px; overflow-y: auto; }
+.review-list.open { display: block; }
+.review-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+.ri-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+.ri-text { color: var(--text-muted); }
+.ri-text strong { color: var(--text); display: block; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="homeScreen" class="screen active">
+  <div class="home-logo">🎓</div>
+  <h1 class="home-title">اختبار إدارة الجودة</h1>
+  <p class="home-sub">المرحلة الرابعة — كلية الإدارة والاقتصاد</p>
+  <div class="home-author">✦ إعداد الطالب عباس عادل</div>
+
+  <div class="home-chapters" id="chaptersList"></div>
+
+  <div class="btn-group">
+    <button class="all-btn" onclick="selectAll()">🎯 اختبار على جميع الأسئلة</button>
+    <button class="start-btn" id="startBtn" onclick="beginExam()" disabled>🚀 ابدأ الاختبار</button>
+  </div>
+</div>
+
+<!-- ═══════════ EXAM ═══════════ -->
+<div id="examScreen" class="screen">
+  <div class="exam-topbar">
+    <div>
+      <div class="exam-topbar-title" id="examTitle">اختبار إدارة الجودة</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="topPB" style="width:0%"></div></div>
+    </div>
+    <div style="text-align:left">
+      <div class="exam-progress-text" id="examProgress">1 / 10</div>
+      <div class="score-live">
+        <span class="score-c" id="liveC">✓ 0</span>
+        <span class="score-w" id="liveW">✗ 0</span>
+      </div>
+    </div>
+  </div>
+  <div class="exam-body" id="examBody"></div>
+</div>
+
+<!-- ═══════════ RESULTS ═══════════ -->
+<div id="resultsScreen" class="screen">
+  <div class="result-card">
+    <div class="result-emoji" id="resEmoji">🏆</div>
+    <div class="result-grade">نتيجة الاختبار</div>
+    <div class="result-percent" id="resPct">0%</div>
+    <div class="result-msg" id="resMsg"></div>
+    <div class="result-stats">
+      <div class="rs"><div class="rs-num" id="rTotal" style="color:var(--accent)">0</div><div class="rs-lbl">عدد الأسئلة</div></div>
+      <div class="rs"><div class="rs-num" id="rC" style="color:var(--green)">0</div><div class="rs-lbl">صحيح</div></div>
+      <div class="rs"><div class="rs-num" id="rW" style="color:var(--red)">0</div><div class="rs-lbl">خطأ</div></div>
+    </div>
+    <div class="review-section">
+      <button class="review-toggle" onclick="toggleReview()">📋 مراجعة الأسئلة الخاطئة</button>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+    <div class="result-btns" style="margin-top:20px">
+      <button class="rbtn rbtn-primary" onclick="retryExam()">🔄 إعادة الاختبار</button>
+      <button class="rbtn rbtn-secondary" onclick="goHome()">🏠 الصفحة الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+const L = ['أ','ب','ج','د'];
+
+const CHAPTERS = [
+{t:"أساسيات الجودة", icon:"📚", qs:[
+  {q:"أي من الخيارات التالية يمثل التعريف الأكثر شمولاً لإدارة الجودة الشاملة؟",o:["منهج تنظيمي يهدف لتحقيق حاجات الزبون.","فلسفة إدارية تشمل كافة النشاطات لتحقيق رضا الزبون وتحسين مستمر.","تحول في طريقة إدارة المنظمة للتركيز على تحسين العمليات.","جهود تهدف لتعظيم القدرة التنافسية من خلال تحسين السلع والخدمات."],a:1},
+  {q:"ما هي أهمية الجودة للمنظمة؟",o:["تعزيز سمعة المنظمة فقط.","زيادة الحصة السوقية وتخفيض التكاليف.","حماية المستهلك فقط.","جميع الخيارات السابقة."],a:3},
+  {q:"أي من العوامل التالية لا يؤثر بشكل مباشر على جودة المنتج؟",o:["المواد الأولية.","الأجهزة المستخدمة في الإنتاج.","حجم المنظمة.","مهارة العاملين."],a:2},
+  {q:"ما هو البعد الذي يشير إلى إمكانية أداء الخدمة بطريقة ملائمة؟",o:["الملموسية.","المعولية.","الاستجابة.","التعاطف."],a:1},
+  {q:"أي من الحضارات التالية أولت اهتماماً كبيراً بالجودة في أعمالها؟",o:["الحضارة المصرية القديمة فقط.","الحضارة الرومانية فقط.","الحضارة الإسلامية والحضارة المصرية القديمة.","الحضارة الصينية والحضارة الهندية."],a:2},
+  {q:"أي من الخيارات التالية يمثل أفضل تعريف للجودة الشاملة؟",o:["مطابقة المنتج للمواصفات القياسية.","إرضاء احتياجات وتوقعات الزبون.","تطبيق أحدث التقنيات في الإنتاج.","جميع ما سبق."],a:3},
+  {q:"ما هو الدور الرئيسي لدوائر الجودة في المنظمات؟",o:["اتخاذ القرارات الإدارية.","حل المشكلات وتحسين العمليات.","التخطيط الاستراتيجي للمنظمة.","تطوير المنتجات الجديدة."],a:1},
+  {q:"أي من العوامل التالية لا يعتبر من أبعاد جودة الخدمة؟",o:["الملموسية.","الاستجابة.","التكلفة.","التعاطف."],a:2},
+  {q:"أي من المبادئ التالية لا ينتمي إلى مبادئ إدارة الجودة الشاملة؟",o:["التركيز على الزبون.","القيادة الفعالة.","التحسين المستمر.","التخصص الوظيفي."],a:3},
+  {q:"أي من المخططات التالية يستخدم بشكل أساسي لتحديد الأسباب الجذرية للمشاكل؟",o:["مخطط باريتو.","مخطط الأسباب والنتائج (عظمة إيشيكاوا).","مخطط التحكم.","مخطط التدفق."],a:1},
+  {q:"ما هو الهدف الرئيسي من معيار ISO 9001؟",o:["ضمان جودة المنتجات فقط.","ضمان رضا العملاء وتلبية متطلباتهم.","تقليل التكاليف الإنتاجية.","زيادة حصة السوق."],a:1},
+  {q:"أي من المفاهيم التالية يرتبط ارتباطاً وثيقاً بمفهوم التحسين المستمر؟",o:["الإنتاج الضخم.","الكمال.","الرضا بالوضع الراهن.","التطوير المستمر."],a:3},
+  {q:"أي من المبادئ التالية لا ينطبق على مفهوم صفر عيوب؟",o:["التركيز على الوقاية بدلاً من الكشف عن الأخطاء.","مشاركة جميع العاملين في تحقيق الجودة.","قبول مستوى معين من الأخطاء.","التحسين المستمر للعمليات."],a:2},
+  {q:"أي من المفاهيم التالية يشير إلى قدرة المنتج على أداء وظيفته المحددة لفترة زمنية معينة؟",o:["الموثوقية.","المتانة.","الصيانة.","الأداء."],a:0},
+  {q:"هي فلسفة صممت لتغيير الثقافة التنظيمية، بما يجعل المنظمة سريعة في استجابتها ومرنة في تعاملها وتكثف جهدها بالتركيز على الزبون",o:["كلف الجودة","إدارة الجودة الشاملة","الجودة","تقييم الجودة"],a:1},
+  {q:"هو احتمالية أداء المنتوج بكفاءة ومن دون توقف لمدة زمنية وتحت ظروف تشغيلية محددة سلفاً",o:["إمكانية الصيانة","المعولية أو الاعتمادية","الخصائص الجمالية","غير ذلك"],a:1},
+  {q:"أي من المبادئ التالية يشكل أساس فلسفة الجودة الشاملة؟",o:["التركيز على المنتج النهائي.","الرضا بالوضع الراهن.","التحسين المستمر.","المنافسة الشديدة."],a:2},
+  {q:"تعريف Crosby للجودة هو",o:["ملاءمة المنتوج للاستعمال","التوافق مع احتياجات الزبون ومتطلباته","مطابقة الاحتياجات","مميزات المنتوج التي تلبي توقعات الزبون"],a:2},
+  {q:"تمثل بعد شخصي لا علاقة له بالأداء أو المعولية",o:["الخصائص الجمالية","الملموسية","الموثوقية","المطابقة"],a:0},
+  {q:"ما هو المقصود بتكاليف الفشل الداخلي في الجودة؟",o:["تكاليف إصلاح المنتجات المعيبة قبل شحنها للعملاء.","تكاليف فقدان العملاء بسبب جودة المنتج.","تكاليف تنفيذ برامج الجودة.","تكاليف إعادة التصميم والتطوير."],a:0},
+]},
+{t:"كلف الجودة", icon:"💰", qs:[
+  {q:"ما هو تعريف كلف الجودة؟",o:["التكاليف المرتبطة بإنتاج منتجات عالية الجودة.","مجموع النفقات التي تتحملها المنظمة لضمان الجودة والتعويض عن الفشل.","التكاليف الإضافية التي تتحملها المنظمة لتحسين جودة منتجاتها.","التكاليف المتعلقة بتطوير منتجات جديدة."],a:1},
+  {q:"أي من الأنواع التالية من كلف الجودة يرتبط بالعيوب التي تكتشف بعد وصول المنتج إلى المستهلك؟",o:["كلف الوقاية","كلف التقييم","كلف الفشل الداخلي","كلف الفشل الخارجي"],a:3},
+  {q:"أي من الأنواع التالية من الكلف يهدف إلى منع حدوث العيوب؟",o:["كلف الفشل الداخلي","كلف الفشل الخارجي","كلف الوقاية","كلف التقييم"],a:2},
+  {q:"ما هي وجهة النظر الحديثة حول المستوى الأمثل للجودة؟",o:["قبول مستوى معين من المعيب.","تحقيق جودة صفر عيوب.","زيادة عدد الفاحصين.","لا تركيز على كلف الفشل."],a:1},
+  {q:"ما هي العلاقة بين الجودة والتكلفة؟",o:["العلاقة طردية دائماً.","العلاقة عكسية دائماً.","العلاقة معقدة وتعتمد على عوامل عدة.","لا يوجد علاقة بينهما."],a:2},
+  {q:"أي من المؤشرات التالية يستخدم لقياس العلاقة بين كلف الجودة وكلف الإنتاج؟",o:["مؤشر العمل","مؤشر كلف الإنتاج","مؤشر المبيعات","مؤشر الوحدة المنتجة"],a:1},
+  {q:"أي من المؤشرات التالية يقيس العلاقة بين كلف الجودة ومجموع ساعات العمل المباشرة؟",o:["مؤشر العمل","مؤشر كلف الإنتاج","مؤشر المبيعات","مؤشر الوحدة المنتجة"],a:0},
+  {q:"إذا كان مؤشر كلف الإنتاج يساوي 0.3، ماذا يعني ذلك؟",o:["أن 30% من تكاليف الإنتاج تذهب إلى كلف الجودة.","أن 30% من المنتجات معيبة.","أن 30% من العملاء غير راضين.","لا يمكن استنتاج أي شيء من هذا المؤشر."],a:0},
+  {q:"لماذا تعتبر كلف الوقاية أقل تكلفة من كلف الفشل؟",o:["لأنها تحدث بعد حدوث العيوب.","لأنها تمنع حدوث العيوب.","لأنها لا تتطلب أي إجراءات تصحيحية.","لأنها لا تؤثر على سمعة الشركة."],a:1},
+  {q:"أي من الأمثلة التالية يمثل كلفة فشل خارجية؟",o:["تكلفة إعادة العمل على منتج معيب.","تكلفة استبدال منتج معيب لدى العميل.","تكلفة التدريب على إجراءات الجودة.","تكلفة الفحص والاختبار."],a:1},
+  {q:"هي مجموع النفقات التي يتم انفاقها في المنظمة لضمان تقديم المنتوج إلى الزبون وفقاً لمتطلباته",o:["كلف التقييم","كلف الصيانة","كلف الجودة","غير ذلك"],a:2},
+  {q:"تساعد على تحديد أماكن الفشل",o:["كلف الفشل الخارجي","التعاطف","أهمية الجودة","غير ذلك"],a:2},
+  {q:"الكلف الخاصة بإجراء عمليات الفحص والاختبار هي",o:["كلف التقييم","كلف الفشل الداخلي","الكلف غير المباشرة","غير ذلك"],a:0},
+  {q:"ما هي العلاقة بين الضبط الإحصائي للجودة وكلف الجودة؟",o:["الضبط الإحصائي يساعد في تقليل كلف الفشل.","كلف الجودة تستخدم لتقييم فعالية الضبط الإحصائي.","كلا العبارتين صحيحتان.","لا يوجد علاقة بينهما."],a:2},
+  {q:"ما هو الغرض من حساب مؤشرات كلف الجودة؟",o:["مقارنة أداء الشركة بالمنافسين.","تحديد نقاط الضعف في عملية الإنتاج.","تقييم فعالية برامج الجودة.","كل الخيارات السابقة"],a:3},
+]},
+{t:"حلقات الجودة", icon:"🔄", qs:[
+  {q:"ما هو الهدف الأساسي من حلقات الجودة؟",o:["زيادة إنتاجية العمال.","تحسين جودة المنتجات والخدمات.","تقليل تكاليف الإنتاج.","جميع الخيارات السابقة."],a:3},
+  {q:"أي من العناصر التالية لا يعتبر جزءاً من هيكل حلقات الجودة؟",o:["الإدارة العليا.","لجنة التوجيه.","قسم الموارد البشرية.","أعضاء الحلقة."],a:2},
+  {q:"ما هي المرحلة الأولى في عملية تطبيق حلقات الجودة؟",o:["تحديد المشكلات.","تكوين الحلقات.","التوعية والإعلام.","تقييم النتائج."],a:2},
+  {q:"ما هو دور القائد في حلقة الجودة؟",o:["اتخاذ جميع القرارات نيابة عن الأعضاء.","تسهيل عمل الحلقة وتوفير الدعم.","تقييم أداء الأعضاء.","جميع الخيارات السابقة."],a:1},
+  {q:"أي من العوامل التالية يعتبر عائقاً أمام نجاح حلقات الجودة؟",o:["دعم الإدارة العليا.","تدريب الأعضاء.","غياب ثقافة المشاركة.","وجود أهداف واضحة."],a:2},
+  {q:"أي من العوامل التالية يعتبر أهم عامل لنجاح حلقات الجودة؟",o:["الدعم المالي.","التكنولوجيا الحديثة.","مشاركة العاملين.","السياسات الحكومية."],a:2},
+  {q:"أي من المراحل التالية تأتي بعد تحديد المشكلة في عملية حلقة الجودة؟",o:["اختيار الحل.","تحليل المشكلة.","تنفيذ الحل.","تقييم النتائج."],a:1},
+  {q:"أي من المراحل التالية تعتبر الأخيرة في دورة حياة حلقة الجودة؟",o:["تحديد المشكلة.","تحليل المشكلة.","تنفيذ الحل.","تقييم النتائج."],a:3},
+  {q:"نشأت فكرة حلقات الجودة لأول مرة في دولة",o:["المانيا","الولايات المتحدة","اليابان","فرنسا"],a:2},
+  {q:"تم تسجيل أول حلقة للجودة في شركة Nippon عام",o:["1961","1962","1963","1964"],a:1},
+  {q:"النظام الذي يسير حلقات الجودة هو نظام Ringi وهو مصطلح ياباني يدل على",o:["تشجيع الأفراد على زيادة الانتاجية والأرباح","تشجيع المبادرات والاستفادة من الخبرة والمعرفة المحتملة لدى الأفراد","تشجيع العاملين على تحسين بيئة العمل","كل ما مذكور غير صحيح"],a:1},
+  {q:"أي من المبادئ التالية لا ينطبق على مفهوم التحسين المستمر في سياق حلقات الجودة؟",o:["الرضا بالوضع الراهن.","التطوير المستمر.","مشاركة جميع العاملين.","التركيز على الزبون."],a:0},
+  {q:"إقرار الأولوية الأكبر من بين المشاكل التي سوف تكون موضوع الحلقة",o:["اختيار المشكلة","التعريف بالمشكلة","تحضير الخطة","تقديم الحل للإدارة"],a:0},
+  {q:"من أهم عناصر حلقات الجودة: حضور الاجتماعات الدورية، تقديم مقترحات العمل والأفكار، تقديم العون في النقاشات",o:["الإدارة العليا","المشرفين","الأعضاء","الجودة"],a:2},
+  {q:"يعكس جانب رضا الزبائن ضمن نظام ضبط الجودة",o:["تقليل شكاوى الزبائن","تقليل وقت التصنيع","تقليل عدد الموردين","خفض الرواتب"],a:0},
+]},
+{t:"ضبط الجودة", icon:"🔧", qs:[
+  {q:"ما هو الهدف الرئيسي من ضبط الجودة؟",o:["زيادة تكاليف الإنتاج.","إنتاج سلع وخدمات بمستوى جودة مُرضٍ.","تقليل رضا الزبائن.","زيادة عدد العيوب في المنتجات."],a:1},
+  {q:"من هو العالم الذي قدم مفهوم ضبط الجودة الشامل؟",o:["ديمنغ.","فايجنباوم.","جوران.","ايشيكاوا."],a:1},
+  {q:"ما هو الفرق الأساسي بين ضبط الجودة وإدارة الجودة الشاملة؟",o:["ضبط الجودة يركز على المنتج الرديء، وإدارة الجودة الشاملة تركز على تشخيص وإزالة مسببات الجودة الرديئة.","ضبط الجودة يركز على رضا الزبون، وإدارة الجودة الشاملة تركز على المنتج.","ضبط الجودة مسؤولية الجميع، وإدارة الجودة الشاملة مسؤولية الأقسام فقط.","ضبط الجودة يهدف إلى تحقيق العيوب الصفرية، وإدارة الجودة الشاملة تقبل بعض العيوب."],a:0},
+  {q:"أي من الأدوات التالية تستخدم لتحديد الأسباب المحتملة لمشكلة معينة؟",o:["مخطط باريتو.","المدرجات التكرارية.","مخطط السبب-التأثير.","مخطط التبعثر."],a:2},
+  {q:"ما هو الغرض من استخدام مخطط باريتو؟",o:["تحديد العلاقة بين متغيرين.","تحديد الأسباب الجذرية للمشاكل.","ترتيب المشاكل حسب الأهمية.","عرض توزيع البيانات."],a:2},
+  {q:"أي من الأدوات التالية تستخدم لعرض العلاقة بين متغيرين؟",o:["قوائم الفحص.","المدرجات التكرارية.","مخطط السبب-التأثير.","مخطط التبعثر."],a:3},
+  {q:"ما هو مخطط عظمة السمكة؟",o:["المدرجات التكرارية.","مخطط السبب-التأثير.","مخطط باريتو.","مخطط التبعثر."],a:1},
+  {q:"ما هي الخطوة الأولى في عملية ضبط الجودة؟",o:["اتخاذ الإجراءات التصحيحية.","تحديد المشكلة المراد حلها.","جمع وتبويب البيانات.","تحديد الموقع الأمثل لإجراء الفحوصات."],a:1},
+  {q:"ما هو مفهوم القلة المؤثرة في مخطط باريتو؟",o:["نسبة 80% من المشاكل تعود إلى 20% من العوامل.","نسبة 20% من المشاكل تعود إلى 80% من العوامل.","جميع المشاكل لها نفس الأهمية.","لا توجد علاقة بين المشاكل والعوامل."],a:0},
+  {q:"أصدر ضبط الجودة الشامل لأول مرة من قبل الخبير",o:["كروسبي Crosby","فايجنباوم Feigenbaum","ايشيكاوا Ishikawa","جوران Juran"],a:1},
+  {q:"في عام 1931 قدم عالمان عينات القبول",o:["شيوارت وتاشي","جوران وديمنغ","كروسبي وايشيكاوا","دودج ورومج"],a:3},
+  {q:"بين عامي 1950-1960 أدى عالم الجودة دوراً كبيراً في إدخال طرق ضبط الجودة للمصنع الياباني",o:["ايشيكاوا","ديمنغ","جوران","شيوارت"],a:1},
+  {q:"ينسب مخطط السبب-التأثير إلى العالم الياباني",o:["ايشيكاوا","جوران","شيوارت","كروسبي"],a:0},
+  {q:"بدأت الخطوة الأولى لتطبيق مدخل الحيود السداسي (الستة سيجما) عام",o:["1989","1990","1999","1996"],a:0},
+  {q:"تسمى الـ 20% من العوامل التي تسبب 80% من مشكلات الجودة بـ",o:["الكثرة المؤثرة","القلة المؤثرة","الكثرة قليلة التأثير","القلة متوسطة التأثير"],a:1},
+]},
+{t:"الضبط الإحصائي", icon:"📊", qs:[
+  {q:"ما هو الهدف الرئيسي من استخدام لوحات الضبط الإحصائي؟",o:["تحديد أسباب العيوب في المنتج.","مراقبة أداء العملية والتأكد من أنها ضمن حدود الضبط.","مقارنة أداء الشركة بالمنافسين.","تحسين جودة المنتج النهائي."],a:1},
+  {q:"ما هو الفرق بين الانحرافات العشوائية وغير العشوائية في العملية الإنتاجية؟",o:["الانحرافات العشوائية يمكن التنبؤ بها.","الانحرافات غير العشوائية ناتجة عن أسباب معروفة.","الانحرافات العشوائية تؤثر بشكل أكبر على جودة المنتج.","لا يوجد فرق بينهما."],a:1},
+  {q:"ما هو الغرض من منحنى خصائص العمليات (OC Curve)؟",o:["تحديد حجم العينة المناسب للفحص.","حساب تكلفة الفحص.","مقارنة أداء العمليات المختلفة.","جميع الخيارات السابقة."],a:0},
+  {q:"أي من لوحات الضبط التالية تستخدم لمتابعة عدد العيوب في وحدة واحدة؟",o:["لوحة الوسط الحسابي","لوحة المدى","لوحة عدد العيوب (c-chart)","لوحة نسب المعيب (p-chart)"],a:2},
+  {q:"إذا كانت قيمة مؤشر قدرة العملية (Cpk) تساوي 1.5، ماذا يعني ذلك؟",o:["العملية تعمل بكفاءة عالية وتنتج منتجات بجودة عالية.","العملية تحتاج إلى تحسين.","العملية غير قادرة على إنتاج منتجات مطابقة للمواصفات.","لا يمكن الحكم على العملية."],a:0},
+  {q:"ما هو الغرض الأساسي من استخدام لوحة المدى (R-chart)؟",o:["مراقبة التغيرات في الوسط الحسابي للعملية.","مراقبة التغيرات في تشتت البيانات حول الوسط الحسابي.","مراقبة نسبة المعيب في العملية.","مراقبة عدد العيوب في الوحدة المنتجة."],a:1},
+  {q:"أي من اللوحات التالية تستخدم بشكل أساسي لمتابعة الصفات النوعية؟",o:["لوحة الوسط الحسابي","لوحة المدى","لوحة نسب المعيب (p-chart)","جميع ما ذكر"],a:2},
+  {q:"ما هو معنى مؤشر قدرة العملية (Cpk) أقل من 1؟",o:["العملية تعمل بكفاءة عالية.","العملية تحتاج إلى تحسين.","العملية مستقرة.","لا يمكن الحكم على العملية."],a:1},
+  {q:"ما هو الهدف من عينات القبول؟",o:["مراقبة جودة المنتج أثناء عملية الإنتاج.","تحديد ما إذا كانت دفعة من المنتجات تتوافق مع المواصفات.","حساب تكلفة الجودة.","تحسين كفاءة العمال."],a:1},
+  {q:"عندما يكون تغير مفاجئ في درجات الحرارة في المصنع فهي ناتجة عن",o:["الانحرافات العشوائية","الانحرافات الإحصائية","الانحرافات غير العشوائية","الانحرافات الدائمية"],a:2},
+  {q:"لوحة تستخدم لتصنيف صفات المنتوج إلى يعمل/لا يعمل أو جيد/رديء",o:["لوحة نسب المعيب","لوح المدى","لوحات الوسط الحسابي","لوحة عدد العيوب"],a:0},
+  {q:"ما المقصود بمستوى الجودة المقبول (AQL)؟",o:["الحد الأعلى للعيوب الذي يمكن قبوله في جميع الحالات","نسبة العيوب التي تؤدي إلى رفض مباشر للدفعة","أدنى مستوى من العيوب يمكن قبوله كحد مقبول في خطة الفحص","متوسط عدد العيوب المتوقع لكل 100 قطعة منتجة"],a:2},
+  {q:"لماذا نستخدم مؤشر Cpk بدلاً من Cp أحياناً؟",o:["لأن Cpk يُستخدم فقط في المنتجات الكيميائية","لأن Cpk يأخذ انحياز العملية عن المركز بعين الاعتبار","لأن Cpk أكثر بساطة من Cp","لأن Cp لا يستخدم في الفحص النهائي"],a:1},
+  {q:"ما الثابت المستخدم لحساب الحد الأعلى للضبط في لوحة المدى (UCLR)؟",o:["A₂","D₃","D₄","R̄"],a:2},
+  {q:"كيف يتم حساب المدى في لوحة R-Chart؟",o:["مجموع القيم مقسوماً على عددها","الفرق بين أكبر وأصغر قيمة في العينة","ضرب الانحراف المعياري في 3","باستخدام المتوسط المرجح"],a:1},
+]},
+{t:"امتحانات سابقة", icon:"🏆", qs:[
+  {q:"تستمد المنظمة شهرتها من",o:["خبرة العاملين","عملياتها","حصتها السوقية","جودة منتجاتها"],a:3},
+  {q:"من أبعاد جودة الخدمة",o:["الأداء","السمات والملامح","الاستجابة","الجودة المدركة"],a:2},
+  {q:"هدف منحنى باريتو هو",o:["تسليط الضوء على أقل العوامل المؤثرة","أكثر مصادر العيوب شيوعاً أو نوع العيب الأعلى حدوثاً","يمكن استخدامه جدول عند رضا الزبائن","زيادة الحصة السوقية"],a:1},
+  {q:"المرحلة الخامسة ضمن مراحل تطور إدارة الجودة هي مرحلة",o:["ضبط الجودة","تأكيد وضمان الجودة","الفحص","اسعاد الزبون"],a:3},
+  {q:"يعتبر بُعد السمات والملامح من أبعاد جودة السلعة وهو يشير إلى",o:["الخصائص التشغيلية للسلعة","الخصائص الثانوية للمنتوج","مطابقة المنتوج النهائي للمواصفات","كل ما مذكور صحيح"],a:1},
+  {q:"مرحلة القرن العشرين تسمى عصر الجودة وفيه نشأت الابتكار الياباني الذي كان يسمى بـ",o:["حلقات الجودة","دوائر رقابة الجودة","دوائر الجودة","كل ما مذكور صحيح"],a:1},
+  {q:"تسمى الـ 20% من العوامل التي تسبب 80% من مشكلات الجودة بـ",o:["الكثرة المؤثرة","القلة المؤثرة","الكثرة قليلة التأثير","القلة متوسطة التأثير"],a:1},
+  {q:"ضمن هيكل حلقات الجودة، أهم عناصر حلقة الجودة ودورهم هو",o:["توفير موارد العمل","تقديم مقترحات العمل والأفكار","متابعة المشاريع التي تضم أكثر من حلقة جودة","كل ما مذكور صحيح"],a:1},
+  {q:"ما الدور الذي لعبه ديمنغ في تطوير الجودة بين 1950 و1960؟",o:["نشر نظام المواصفات الأوروبية","إدخال طرق ضبط الجودة في المصانع اليابانية","تصميم خطة الجودة في شركة جنرال موتورز","تطوير أنظمة محاسبة تكاليف الجودة"],a:1},
+  {q:"ما هي الشركة التي بدأت بتطبيق مدخل الحيود السداسي (Six Sigma) عام 1989؟",o:["تويوتا","فورد","جنرال إلكتريك","موتوروال"],a:3},
+  {q:"ما الذي قدمه دودج ورومج (Dodge & Romig) في ثلاثينيات القرن الماضي؟",o:["أدوات تحليل الانحدار","جداول العينات للقبول","نظرية العيوب الصفرية","تحليل سلاسل التوريد"],a:1},
+  {q:"ما الشرط الأساسي لعرض مخطط الأعمدة المزدوجة بشكل صحيح؟",o:["أن تكون الأعمدة منفصلة عن بعضها البعض","أن تُرسم الأعمدة بشكل عشوائي","أن تكون قواعد الأعمدة متساوية ومتوازية","أن تكون كل الأعمدة بلون واحد"],a:2},
+  {q:"من هو العالم الذي قام بتطوير قاعدة 20/80 المعروفة بمخطط باريتو؟",o:["William Edwards Deming","Joseph Juran","Vilfredo Pareto","Philip Crosby"],a:2},
+  {q:"ما الهدف الرئيسي من استخدام مخطط السبب والنتيجة؟",o:["قياس رضا العملاء","ترتيب الأسباب حسب الأهمية","تحديد الأسباب المحتملة لمشكلة معينة","تمثيل الزمن والمبيعات"],a:2},
+  {q:"ما اسم الشركة المشهورة باستخدام مخطط إيشيكاوا في تطوير منتجاتها مثل سيارة MX5؟",o:["تويوتا","هوندا","مازدا","نيسان"],a:2},
+  {q:"من المسؤول عن جودة المنتج في إدارة الجودة الشاملة؟",o:["قسم الجودة فقط","الإدارة العليا","الفنيون والمفتشون","جميع أفراد المنظمة"],a:3},
+  {q:"في المدرج التكراري، يمثل المحور الأفقي (السيني)",o:["عدد التكرارات","حدود الفئات","القيم الفردية","المتوسط الحسابي"],a:1},
+  {q:"إذا كانت النتيجة النهائية لتوفر نظام الجودة هي 57%، فإن مقدار الفجوة يبلغ",o:["100%","43%","57%","14%"],a:1},
+  {q:"ما نوع البيانات التي يُستخدم المدرج التكراري في تمثيلها؟",o:["البيانات النوعية فقط","البيانات الكمية المنفصلة فقط","البيانات الكمية المستمرة","البيانات الوصفية فقط"],a:2},
+  {q:"أي من الأنظمة التالية يعتبر كنموذج تطبيقي فعّال لضبط الجودة الشاملة؟",o:["نظام الجودة الأمريكي (AQS)","نظام المواصفة الأوروبية (CE)","نظام الإنتاج تويوتا (TPS)","نظام إدارة سلسلة التوريد (SCM)"],a:2},
+]}
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let selectedChapters = new Set();
+let quizQuestions = [];
+let answers = []; // {chosen, correct} per question
+let currentQ = 0;
+let correctCount = 0;
+let wrongCount = 0;
+
+// ══════════════════════════════════════════════════
+// BUILD HOME
+// ══════════════════════════════════════════════════
+function buildHome() {
+  const container = document.getElementById('chaptersList');
+  CHAPTERS.forEach((ch, ci) => {
+    const btn = document.createElement('div');
+    btn.className = 'ch-btn';
+    btn.id = 'chb-' + ci;
+    btn.innerHTML = `<div class="ch-icon">${ch.icon}</div><div class="ch-name">${ch.t}</div><div class="ch-count">${ch.qs.length} سؤال</div>`;
+    btn.onclick = () => toggleChapter(ci);
+    container.appendChild(btn);
+  });
+}
+
+function toggleChapter(ci) {
+  const btn = document.getElementById('chb-' + ci);
+  if (selectedChapters.has(ci)) {
+    selectedChapters.delete(ci);
+    btn.classList.remove('selected');
+  } else {
+    selectedChapters.add(ci);
+    btn.classList.add('selected');
+  }
+  updateStartBtn();
+}
+
+function selectAll() {
+  selectedChapters.clear();
+  CHAPTERS.forEach((_, ci) => {
+    selectedChapters.add(ci);
+    document.getElementById('chb-' + ci).classList.add('selected');
+  });
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  document.getElementById('startBtn').disabled = selectedChapters.size === 0;
+}
+
+// ══════════════════════════════════════════════════
+// BEGIN EXAM
+// ══════════════════════════════════════════════════
+function beginExam() {
+  quizQuestions = [];
+  selectedChapters.forEach(ci => {
+    CHAPTERS[ci].qs.forEach(q => quizQuestions.push({...q, _ch: CHAPTERS[ci].t}));
+  });
+  // shuffle
+  for (let i = quizQuestions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [quizQuestions[i], quizQuestions[j]] = [quizQuestions[j], quizQuestions[i]];
+  }
+  answers = new Array(quizQuestions.length).fill(null);
+  currentQ = 0; correctCount = 0; wrongCount = 0;
+  showScreen('examScreen');
+  renderAllQuestions();
+  updateTopBar();
+}
+
+// ══════════════════════════════════════════════════
+// RENDER ALL QUESTIONS (one page)
+// ══════════════════════════════════════════════════
+function renderAllQuestions() {
+  const body = document.getElementById('examBody');
+  body.innerHTML = '';
+  const total = quizQuestions.length;
+  const title = selectedChapters.size === CHAPTERS.length ? 'جميع الفصول' :
+    Array.from(selectedChapters).map(ci => CHAPTERS[ci].t).join(' + ');
+  document.getElementById('examTitle').textContent = 'اختبار: ' + title;
+
+  quizQuestions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'card-' + qi;
+
+    // Options HTML
+    const optsHTML = q.o.map((op, oi) => `
+      <button class="opt-btn" id="opt-${qi}-${oi}" onclick="selectAnswer(${qi},${oi})" ${answers[qi]!==null?'disabled':''}>
+        <div class="opt-circle">${L[oi]}</div>
+        <span>${op}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="q-header-row">
+        <div class="q-badge">${qi+1}</div>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="options-grid" id="opts-${qi}">${optsHTML}</div>
+      <div class="feedback-box" id="fb-${qi}"></div>
+      <div class="next-btn-wrap" style="display:none" id="nbw-${qi}"></div>
+    `;
+    body.appendChild(card);
+
+    // if already answered (in case of re-render)
+    if (answers[qi] !== null) applyAnswer(qi, answers[qi]);
+  });
+
+  // bottom submit button
+  const submitWrap = document.createElement('div');
+  submitWrap.style.cssText = 'text-align:center;margin-top:10px';
+  submitWrap.innerHTML = `<button onclick="finishExam()" style="background:var(--green);color:#fff;border:none;padding:15px 50px;border-radius:100px;font-family:Cairo,sans-serif;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 18px rgba(22,163,74,0.3)">✓ إنهاء الاختبار وعرض النتيجة</button>`;
+  body.appendChild(submitWrap);
+}
+
+// ══════════════════════════════════════════════════
+// SELECT ANSWER
+// ══════════════════════════════════════════════════
+function selectAnswer(qi, chosen) {
+  if (answers[qi] !== null) return;
+  answers[qi] = chosen;
+  const correct = quizQuestions[qi].a;
+  const isCorrect = chosen === correct;
+  if (isCorrect) correctCount++; else wrongCount++;
+  applyAnswer(qi, chosen);
+  updateTopBar();
+  // scroll to next unanswered
+  setTimeout(() => {
+    const next = answers.findIndex((a,i) => i > qi && a === null);
+    if (next !== -1) {
+      const el = document.getElementById('card-' + next);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }, 600);
+}
+
+function applyAnswer(qi, chosen) {
+  const q = quizQuestions[qi];
+  const correct = q.a;
+  const isCorrect = chosen === correct;
+  const card = document.getElementById('card-' + qi);
+  if (!card) return;
+
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // disable all buttons
+  q.o.forEach((_, oi) => {
+    const btn = document.getElementById('opt-' + qi + '-' + oi);
+    if (!btn) return;
+    btn.disabled = true;
+    if (oi === chosen && isCorrect) {
+      btn.classList.add('correct');
+      btn.querySelector('.opt-circle').textContent = '✓';
+    } else if (oi === chosen && !isCorrect) {
+      btn.classList.add('wrong');
+      btn.querySelector('.opt-circle').textContent = '✗';
+    } else if (oi === correct && !isCorrect) {
+      btn.classList.add('reveal-correct');
+      btn.querySelector('.opt-circle').textContent = '✓';
+    }
+  });
+
+  // feedback
+  const fb = document.getElementById('fb-' + qi);
+  if (isCorrect) {
+    fb.className = 'feedback-box show fb-ok';
+    fb.innerHTML = '✅ <span>إجابة صحيحة! أحسنت.</span>';
+  } else {
+    fb.className = 'feedback-box show fb-no';
+    fb.innerHTML = `❌ <span>إجابة خاطئة. <strong>الإجابة الصحيحة: ${L[correct]} — ${q.o[correct]}</strong></span>`;
+  }
+}
+
+function updateTopBar() {
+  const total = quizQuestions.length;
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('examProgress').textContent = answered + ' / ' + total;
+  document.getElementById('topPB').style.width = ((answered/total)*100) + '%';
+  document.getElementById('liveC').textContent = '✓ ' + correctCount;
+  document.getElementById('liveW').textContent = '✗ ' + wrongCount;
+}
+
+// ══════════════════════════════════════════════════
+// FINISH
+// ══════════════════════════════════════════════════
+function finishExam() {
+  const total = quizQuestions.length;
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    const ok = confirm(`لا تزال ${unanswered} أسئلة لم تُجب عليها. هل تريد إنهاء الاختبار الآن؟`);
+    if (!ok) return;
+  }
+  showResults();
+}
+
+function showResults() {
+  const total = quizQuestions.length;
+  const pct = Math.round((correctCount / total) * 100);
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('rTotal').textContent = total;
+  document.getElementById('rC').textContent = correctCount;
+  document.getElementById('rW').textContent = wrongCount;
+
+  let emoji, msg;
+  if (pct >= 90)      { emoji = '🏆'; msg = 'ممتاز جداً! أداء رائع'; }
+  else if (pct >= 75) { emoji = '🎉'; msg = 'جيد جداً! عمل ممتاز'; }
+  else if (pct >= 60) { emoji = '👍'; msg = 'جيد! راجع الأخطاء'; }
+  else if (pct >= 50) { emoji = '📚'; msg = 'مقبول، تحتاج مراجعة أكثر'; }
+  else                 { emoji = '💪'; msg = 'راجع المادة وأعد المحاولة'; }
+
+  document.getElementById('resEmoji').textContent = emoji;
+  document.getElementById('resMsg').textContent = msg;
+
+  // build wrong review
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  let wrongItems = 0;
+  answers.forEach((chosen, qi) => {
+    const q = quizQuestions[qi];
+    if (chosen === null || chosen !== q.a) {
+      wrongItems++;
+      const item = document.createElement('div');
+      item.className = 'review-item';
+      const myAns = chosen !== null ? `${L[chosen]} — ${q.o[chosen]}` : 'لم تُجب';
+      item.innerHTML = `
+        <div class="ri-icon">${chosen === q.a ? '✅' : '❌'}</div>
+        <div class="ri-text">
+          <strong>س${qi+1}: ${q.q}</strong>
+          ${chosen !== q.a ? `<span style="color:var(--red)">إجابتك: ${myAns}</span><br><span style="color:var(--green)">الصحيحة: ${L[q.a]} — ${q.o[q.a]}</span>` : ''}
+        </div>`;
+      reviewList.appendChild(item);
+    }
+  });
+  if (wrongItems === 0) {
+    reviewList.innerHTML = '<div style="text-align:center;padding:16px;color:var(--green);font-weight:700">🎉 لا توجد أخطاء! أجبت على جميع الأسئلة بشكل صحيح</div>';
+  }
+
+  showScreen('resultsScreen');
+}
+
+function toggleReview() {
+  const list = document.getElementById('reviewList');
+  list.classList.toggle('open');
+}
+
+function retryExam() {
+  beginExam();
+}
+
+function goHome() {
+  showScreen('homeScreen');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+buildHome();
+</script>
+</body>
+</html>
